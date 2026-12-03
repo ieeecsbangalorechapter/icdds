@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Accepted Posters - ICDDS 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="img/favicon.ico" rel="icon">
+  <link href="css/style-aiml.css" rel="stylesheet">
+  <link href="vendor/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+  <style>
+    .back-to-top { position:fixed; right:24px; bottom:24px; width:40px; height:40px; background:var(--primary); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; box-shadow:var(--shadow-md); opacity:0; pointer-events:none; transition:opacity .3s; z-index:9000; }
+    .back-to-top.visible { opacity:1; pointer-events:auto; }
+    .search-container { margin:24px 0; }
+    .search-box { width:100%; padding:14px 16px; font-size:15px; border:2px solid var(--primary); border-radius:6px; background:var(--white); font-family:var(--font); box-sizing:border-box; box-shadow:0 2px 8px rgba(46,163,242,0.15); }
+    .search-box:focus { outline:none; border-color:var(--primary-dark); box-shadow:0 0 0 4px rgba(46,163,242,0.2); }
+    .result-info { font-size:13px; color:var(--body-text); margin:10px 0; font-weight:600; }
+    .posters-list { list-style:none; padding:0; margin:0 0 20px 0; }
+    .poster-item { display:grid; grid-template-columns:45px 1fr; gap:16px; padding:12px; margin-bottom:8px; background:var(--white); border:1px solid var(--border); border-radius:6px; box-shadow:var(--shadow-sm); }
+    .poster-item:hover { box-shadow:var(--shadow-md); }
+    .poster-number { font-weight:700; color:var(--primary); font-size:14px; display:flex; align-items:flex-start; padding-top:2px; flex-shrink:0; }
+    .poster-content { min-width:0; }
+    .poster-title { font-size:15px; font-weight:600; color:var(--dark); margin:0 0 6px 0; line-height:1.4; word-break:break-word; }
+    .poster-authors { font-size:13px; color:var(--body-text); line-height:1.5; word-break:break-word; margin:0; }
+    .pagination { display:flex; gap:6px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+    .page-btn { padding:8px 12px; border:1px solid var(--border); background:var(--white); color:var(--dark); border-radius:4px; cursor:pointer; font-size:13px; font-weight:600; transition:all .3s; }
+    .page-btn:hover { background:var(--primary-light); border-color:var(--primary); }
+    .page-btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .page-btn.active { background:var(--primary); color:var(--white); border-color:var(--primary); }
+    .empty-state { text-align:center; padding:60px 20px; background:var(--light-bg); border-radius:6px; margin-top:24px; }
+    .empty-state-icon { font-size:48px; color:var(--primary); margin-bottom:16px; }
+    .empty-state h3 { font-size:18px; color:var(--dark); margin:0 0 8px 0; }
+    .empty-state p { font-size:14px; color:var(--body-text); margin:0; }
+  </style>
+</head>
+<body data-page="program">
+<div id="site-header"></div>
+<div id="page-wrapper">
+  <div class="page-hero">
+    <div class="container">
+      <h1>Accepted Posters</h1>
+      <nav class="breadcrumb-nav"><a href="index.html">Home</a> › Program › Accepted Posters</nav>
+    </div>
+  </div>
+  <main id="main-content">
+    <section style="padding:30px 0;">
+      <div class="container">
+        <h2 class="section-title" style="padding-bottom:0; border-bottom:none; margin-bottom:8px; font-size:24px;">Accepted Posters</h2>
+        <p style="font-size:13px; color:var(--body-text); margin-bottom:16px;">Explore the posters accepted for presentation at ICDDS 2026. Total Posters: <strong id="totalPosters">48</strong></p>
+
+        <input type="text" id="searchBox" class="search-box" placeholder="🔍 Search by poster title or author name..." style="margin-bottom:16px;">
+
+        <div class="result-info" style="margin-bottom:16px;">
+          Showing <span id="startNum">1</span>-<span id="endNum">15</span> of 48 posters
+        </div>
+
+        <ul class="posters-list" id="postersList"></ul>
+
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <div class="empty-state-icon"><i class="fa fa-search"></i></div>
+          <h3>No posters found</h3>
+          <p>Try a different search term.</p>
+        </div>
+
+        <div class="pagination" id="paginationContainer"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<a href="#" class="back-to-top" id="backToTop"><i class="fa fa-chevron-up"></i></a>
+<div id="site-footer"></div>
+<script src="js/site.js"></script>
+<script src="data/accepted-posters-data.js"></script>
+<script>
+const POSTERS_PER_PAGE = 15;
+let currentPage = 1;
+let filteredPosters = [];
+
+function init() {
+  filteredPosters = acceptedPostersData;
+  document.getElementById('totalPosters').textContent = acceptedPostersData.length;
+  document.querySelector('.result-info').innerHTML =
+    'Showing <span id="startNum">1</span>-<span id="endNum">15</span> of ' +
+    acceptedPostersData.length + ' posters';
+  document.getElementById('searchBox').addEventListener('input', search);
+  renderPosters();
+}
+
+function search(e) {
+  const q = e.target.value.toLowerCase();
+  filteredPosters = !q ? acceptedPostersData : acceptedPostersData.filter(p =>
+    p.posterTitle.toLowerCase().includes(q) ||
+    p.authors.toLowerCase().includes(q)
+  );
+  currentPage = 1;
+  renderPosters();
+}
+
+function renderPosters() {
+  const list = document.getElementById('postersList');
+  const total = filteredPosters.length;
+  const totalPages = Math.ceil(total / POSTERS_PER_PAGE);
+  const start = (currentPage - 1) * POSTERS_PER_PAGE;
+  const end = Math.min(start + POSTERS_PER_PAGE, total);
+  list.innerHTML = '';
+
+  if (total === 0) {
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('paginationContainer').innerHTML = '';
+    return;
+  }
+
+  document.getElementById('emptyState').style.display = 'none';
+
+  for (let i = start; i < end; i++) {
+    const p = filteredPosters[i];
+    const li = document.createElement('li');
+    li.className = 'poster-item';
+    li.innerHTML =
+      '<div class="poster-number">' + (i + 1).toString().padStart(2, '0') + '</div>' +
+      '<div class="poster-content">' +
+        '<p class="poster-title">' + escapeHtml(p.posterTitle) + '</p>' +
+        '<p class="poster-authors">' + escapeHtml(p.authors) + '</p>' +
+      '</div>';
+    list.appendChild(li);
+  }
+
+  document.getElementById('startNum').textContent = start + 1;
+  document.getElementById('endNum').textContent = end;
+  renderPagination(totalPages);
+}
+
+function escapeHtml(value) {
+  const element = document.createElement('div');
+  element.textContent = value;
+  return element.innerHTML;
+}
+
+function renderPagination(totalPages) {
+  const container = document.getElementById('paginationContainer');
+  container.innerHTML = '';
+  if (totalPages <= 1) return;
+
+  const prev = document.createElement('button');
+  prev.className = 'page-btn';
+  prev.textContent = '← Prev';
+  prev.disabled = currentPage === 1;
+  prev.onclick = () => { currentPage--; renderPosters(); };
+  container.appendChild(prev);
+
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+      const btn = document.createElement('button');
+      btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+      btn.textContent = i;
+      btn.onclick = () => { currentPage = i; renderPosters(); };
+      container.appendChild(btn);
+    } else if (i === 2 || i === totalPages - 1) {
+      const dots = document.createElement('span');
+      dots.textContent = '...';
+      dots.style.padding = '8px 4px';
+      container.appendChild(dots);
+    }
+  }
+
+  const next = document.createElement('button');
+  next.className = 'page-btn';
+  next.textContent = 'Next →';
+  next.disabled = currentPage === totalPages;
+  next.onclick = () => { currentPage++; renderPosters(); };
+  container.appendChild(next);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+window.addEventListener('scroll', function () {
+  const btn = document.getElementById('backToTop');
+  if (btn) btn.classList.toggle('visible', window.scrollY > 300);
+});
+</script>
+</body>
+</html>

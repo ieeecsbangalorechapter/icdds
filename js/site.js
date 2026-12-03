@@ -42,6 +42,7 @@
               <ul class="nav-dropdown">
                 <li><a href="Program-Schedule.html">Program Schedule</a></li>
                 <li><a href="accepted-papers.html">Accepted Papers</a></li>
+                <li><a href="accepted-posters.html">Accepted Posters</a></li>
               </ul>
             </li>
             <li data-page="authors">
